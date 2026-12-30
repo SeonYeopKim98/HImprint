@@ -122,7 +122,7 @@ chr7	130490345	130493610	hap1_methylated	208	3265
 | `chrom` | Chromosome |
 | `start` | 0-based position of the first CpG in the call |
 | `end` | Position of the last CpG in the call + 1 |
-| `state` | `hap1_methylated`: haplotype 1 higher (S1); `hap2_methylated`: haplotype 2 higher (S2). Regions in S0 (no allelic difference) are not written |
+| `state` | `hap1_methylated`: haplotype 1 higher; `hap2_methylated`: haplotype 2 higher. Regions with no allelic difference are not written |
 | `n_cpg` | Number of CpGs in the call (CpGs measured on both haplotypes after the coverage filter) |
 | `dmr_length` | `end` − `start` (bp) |
 
@@ -141,7 +141,7 @@ chr7	130490345	130493610	hap1_methylated	208	3265
 
 ## Example data
 
-`test/example.hap1.bed` and `test/example.hap2.bed` contain 669 CpGs measured on both haplotypes from sample NA12891 (CEPH 1463; Kronenberg et al., 2025) on chromosomes 7 and 15. `test/expected_output.bed` is the output of the quick-start command above.
+`test/example.hap1.bed` and `test/example.hap2.bed` contain CpGs within and up to approximately 6 kb around three ICRs (SNURF, GRB10, and MEST) from sample NA12891 (CEPH 1463; Kronenberg et al., 2025), including 669 CpGs measured on both haplotypes. HImprint reports calls at SNURF and MEST. `test/expected_output.bed` is the output of the quick-start command above.
 
 ---
 
