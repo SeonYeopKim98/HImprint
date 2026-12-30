@@ -86,14 +86,14 @@ HImprint checks input files before analysis; a file that does not match the expe
 |---|---|---|
 | `--hap1` | — | Haplotype 1 CpG methylation BED file (pb-CpG-tools format) |
 | `--hap2` | — | Haplotype 2 CpG methylation BED file (pb-CpG-tools format) |
-| `-i, --input` | — | Precomputed methylation difference file (columns: chrom, start, end, meth_diff, cov1, cov2) |
+| `-i, --input` | — | Precomputed methylation difference table (see Mode B) |
 | `-c, --cutoff` | `0.9` | Per-CpG methylation-difference cutoff |
 | `-l, --length` | `10` | Minimum number of CpGs in a detected DMR |
 | `--pe` | `0.6` | Probability that a CpG in a given state shows the matching observation |
 | `--pt` | `0.95` | Probability that the next CpG remains in the same state |
 | `--min_cov` | `4` | Minimum number of reads per haplotype at a CpG |
 | `--max-gap` | `5000` | Split calls at inter-CpG gaps larger than this distance (bp) |
-| `-t, --threads` | `16` | Number of parallel processes (Dask workers) |
+| `-t, --threads` | `16` | Number of parallel processes (Dask workers); peak memory increases with this number |
 | `-s, --sample` | inferred | Sample name (used in output filename and header) |
 | `-o, --output` | auto | Output BED file path |
 
@@ -133,7 +133,6 @@ chr7	130490345	130493610	hap1_methylated	208	3265
 ## Notes on interpretation
 
 - **chrX.** In female samples, calls on chromosome X can reflect X-chromosome inactivation.
-- **Processes and memory (`-t`).** `-t` is the number of worker processes; peak memory increases with it.
 - **Depth.** HImprint was evaluated on PacBio HiFi data with mean depth of 31–109×.
 - **Coverage (`--min_cov`).** When sequencing depth permits, `--min_cov` can be set higher than the default.
 
@@ -141,7 +140,7 @@ chr7	130490345	130493610	hap1_methylated	208	3265
 
 ## Example data
 
-`test/example.hap1.bed` and `test/example.hap2.bed` contain CpGs within and up to approximately 6 kb around three ICRs (SNURF, GRB10, and MEST) from sample NA12891 (CEPH 1463; Kronenberg et al., 2025), including 669 CpGs measured on both haplotypes. HImprint reports calls at SNURF and MEST. `test/expected_output.bed` is the output of the quick-start command above.
+`test/example.hap1.bed` and `test/example.hap2.bed` are from sample NA12891 (CEPH 1463; Kronenberg et al., 2025) and cover three ICRs (SNURF, GRB10, and MEST) with flanking regions of up to approximately 6 kb, including 669 CpGs measured on both haplotypes. HImprint reports calls at SNURF and MEST; the expected output is `test/expected_output.bed`.
 
 ---
 
