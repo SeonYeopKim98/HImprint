@@ -1,0 +1,4 @@
+#chrom	begin	end	mod_score	type	cov	est_mod_count	est_unmod_count	discretized_mod_score
+chr1	100	101	80.0	hap1	5	4	1	80.0
+chr1	101	102	33.3	hap1	3	1	2	33.3
+chr1	200	201	0.0	hap1	2	0	2	0.0

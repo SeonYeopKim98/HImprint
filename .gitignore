@@ -1,0 +1,45 @@
+# Data and result files
+*.bed
+*.tsv
+*.bam
+*.bai
+*.vcf
+*.vcf.gz
+*.fa
+*.fasta
+*.fa.gz
+*.fastq
+*.fastq.gz
+data/
+results/
+output/
+*.himprint.*
+
+# Python build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg
+*.egg-info/
+build/
+dist/
+.eggs/
+pip-wheel-metadata/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
