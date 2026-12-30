@@ -4,7 +4,7 @@
 
 [![License](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-green)](LICENSE)
 
-HImprint is designed for detecting imprinted DMRs from haplotype-resolved long-read methylation data. It takes per-CpG methylation levels for haplotype 1 and haplotype 2 (or a pre-computed per-CpG difference, hap1 − hap2) and reports allele-specific DMRs between the two haplotypes. Each CpG is first observed in one of three states from the haplotype methylation difference and the cutoff `-c`: S0 "no allelic difference", S1 "haplotype 1 higher" or S2 "haplotype 2 higher". A 3-state HMM is then decoded along each chromosome (posterior/MAP decoding; chromosomes in parallel), and runs of S1 or S2 with at least `--length` CpGs are reported as calls. HImprint does not assign parental origin: a call states which haplotype has the higher methylation, not whether that haplotype is maternal or paternal.
+HImprint is designed for detecting imprinted differentially methylated regions (DMRs) from haplotype-resolved long-read methylation data using a three-state hidden Markov model (HMM). It takes per-CpG methylation levels for the two haplotypes, or a precomputed per-CpG difference, and reports allele-specific DMRs. HImprint does not assign parental origin.
 
 ---
 
@@ -48,7 +48,10 @@ Mode A expects pb-CpG-tools haplotype BED files (9 columns; columns 1, 2, 6, 9 =
 
 ### Mode B — pre-computed methylation-difference table (`-i`)
 
-The table must have a header line and columns `chrom`, `start` (or `startp`), `end` (or `endp`) and `meth_diff` (or `meth`; hap1 − hap2, from −1 to 1). Optional columns `cov1` and `cov2` (per-haplotype coverage) enable `--min_cov` in this mode. Without them, `--min_cov` greater than 1 stops with an error; because the default `--min_cov` is 4, a table without `cov1`/`cov2` needs `--min_cov 1`.
+- Required columns: `chrom`, `start`, `end`, `meth_diff` (hap1 − hap2, from −1 to 1). A header line is required.
+- Optional columns: `cov1`, `cov2` (per-haplotype coverage). When present, `--min_cov` is applied as in Mode A.
+- If coverage columns are unavailable, set `--min_cov 1`.
+- Column aliases `startp`, `endp`, and `meth` are also accepted.
 
 ```bash
 himprint -i sample.meth_diff.tsv -s sample --min_cov 1 -o sample.himprint.bed
@@ -73,15 +76,7 @@ himprint -i sample.meth_diff.tsv -s sample --min_cov 1 -o sample.himprint.bed
 
 `tools/modkit_to_hapbed.py` accepts only two bedMethyl layouts: modkit pileup (18 columns) and ONT modbam2bed (14 columns). The layout is fixed by the first data line; any other layout stops with an error and no output.
 
-### Input checks
-
-Each input file is checked before the HMM step. A file that does not match the expected format stops the run with an error message naming the file, line, and column.
-
-| Input | Expected format | Main checks |
-|---|---|---|
-| `--hap1` / `--hap2` | pb-CpG-tools haplotype BED (9 columns; header optional) | 9 columns in every row; coverage in column 6; methylation in column 9 as a percentage (0–100) |
-| `-i` | Tab-separated table with a header line: `chrom`, `start`, `end`, `meth_diff` (hap1 − hap2, −1 to 1); optional `cov1` and `cov2` | Required columns present; values in range. Without `cov1`/`cov2`, `--min_cov` greater than 1 (including the default 4) is an error |
-| `tools/modkit_to_hapbed.py` | bedMethyl from modkit pileup (18 columns) or modbam2bed (14 columns) | Column count; counts and percentages in range |
+HImprint checks input files before analysis; a file that does not match the expected format stops the run with an error message naming the file, line, and column.
 
 ---
 
@@ -137,7 +132,6 @@ chr7	130490345	130493610	hap1_methylated	208	3265
 
 ## Notes on interpretation
 
-- **Parental origin.** HImprint does not assign parental origin. Haplotype 1 and haplotype 2 are the labels of the phasing input.
 - **chrX.** In female samples, calls on chromosome X can reflect X-chromosome inactivation.
 - **Processes and memory (`-t`).** `-t` is the number of worker processes; peak memory increases with it.
 - **Depth.** HImprint was evaluated on PacBio HiFi data with mean depth of 31–109×.

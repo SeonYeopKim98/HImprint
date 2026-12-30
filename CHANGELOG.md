@@ -6,7 +6,7 @@ Wording, documentation and example only. No change to input reading, filtering, 
 - Screen output: "Imprinted CpGs" → "CpGs with |meth_diff| >= cutoff"; "(N threads)" → "(N worker processes)". Output files are unchanged (same columns, same `state` values).
 - Version 1.1.2 → 1.1.3 (`VERSION` in himprint.py, pyproject.toml).
 - `test/expected_output.bed` regenerated with v1.1.3 defaults (header `##HImprint v1.1.3`, `min_cov=4, max_gap=5000`); the two calls are the same as in the v1.0.0 file.
-- README rewritten (input routes, output columns, notes on interpretation, runtime and memory); CITATION.cff added.
+- README rewritten (input routes, output columns, notes on interpretation); CITATION.cff added.
 - License stated as PolyForm Noncommercial 1.0.0 (LICENSE file as in the GitHub repository) in README, pyproject.toml and CITATION.cff.
 - README: ONT route names Dorado as an example source of MM/ML tags; `--min_cov` note on raising the value when sequencing depth permits.
 - environment.yml: Python pinned to 3.10 (`python=3.10`).
@@ -22,7 +22,7 @@ Summary of behavior changes since v1.0.1 (details in the entries below):
 
 ## v1.1.2 (2026-12-08)
 Input checks and a new `--min_cov` default. No change to the HMM or call generation (`split_by_gap`, `imprinted`, `rle`, `run_hmm`, `run_hmm_chrom`, `main`, `write_output`, `build_output_path` unchanged). Code is based on v1.1.0; the v1.1.1 help, README and converter changes are carried over.
-- Input checks (`--hap1`/`--hap2`, `-i`, `tools/modkit_to_hapbed.py`): the whole file is checked; a file that does not meet the documented format stops the run with exit code 1 and names the file, line and column. Previously, (1) a headerless `-i` file lost its first CpG, (2) a 6-column file given to `-i` had its coverage column read as the difference, (3) an unsupported converter input gave an empty output with exit code 0, and (4) an empty hap file gave 0 calls with exit code 0. See "Input checks (v1.1.2)" in README.
+- Input checks (`--hap1`/`--hap2`, `-i`, `tools/modkit_to_hapbed.py`): the whole file is checked; a file that does not meet the documented format stops the run with exit code 1 and names the file, line and column. Previously, (1) a headerless `-i` file lost its first CpG, (2) a 6-column file given to `-i` had its coverage column read as the difference, (3) an unsupported converter input gave an empty output with exit code 0, and (4) an empty hap file gave 0 calls with exit code 0. See README.
 - `-i`: columns are found by name (`chrom`; `start`/`startp`; `end`/`endp`; `meth`/`meth_diff`; optional `cov1`, `cov2`) instead of position; a header line is required.
 - `--min_cov` default 1 → 4 ("minimum coverage per haplotype"). For pb-CpG-tools 3.0.0 input (`##min-coverage=4`), calls are the same as with `--min_cov 1`.
 - Converter: input layout fixed by the first data line (18 columns modkit, 14 columns modbam2bed); every line checked; converted records for supported inputs unchanged.
