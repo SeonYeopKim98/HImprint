@@ -4,7 +4,7 @@
 
 [![License](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-green)](LICENSE)
 
-HImprint is designed for detecting imprinted differentially methylated regions (DMRs) from haplotype-resolved long-read methylation data using a three-state hidden Markov model (HMM). It takes per-CpG methylation levels for the two haplotypes, or a precomputed per-CpG difference, and reports allele-specific DMRs. HImprint does not assign parental origin.
+HImprint is designed for detecting imprinted differentially methylated regions (DMRs) from haplotype-resolved long-read methylation data using a three-state hidden Markov model (HMM). It targets the large, continuous allelic differences characteristic of imprinting control regions: a CpG is counted when the methylation difference between haplotypes reaches the cutoff (default 0.9), and the HMM maintains a single call across a few CpGs below the cutoff. No predefined region list or reference FASTA is required. HImprint takes per-CpG methylation levels for the two haplotypes, or a precomputed per-CpG difference, and reports allele-specific DMRs. It does not assign parental origin.
 
 ---
 
