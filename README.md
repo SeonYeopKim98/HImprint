@@ -75,15 +75,13 @@ himprint -i sample.meth_diff.tsv -s sample --min_cov 1 -o sample.himprint.bed
 
 ### Input checks
 
-Each input file is checked in full before the HMM step. A file that does not meet the conditions below stops the run with exit code 1 and an error message naming the file, line and column (the first 5 problems of each kind are shown).
+Each input file is checked before the HMM step. A file that does not match the expected format stops the run with an error message naming the file, line, and column.
 
-| Input | Format | Required columns | What is checked |
-|---|---|---|---|
-| `--hap1` / `--hap2` | pb-CpG-tools haplotype BED, tab-separated, 9 columns. Lines starting with `#` are comments. Header optional (`#chrom …` as written by pb-CpG-tools, or a first line without `#`) | 1 chrom, 2 begin, 3 end, 6 cov, 9 discretized_mod_score (0–100). Columns 4, 5, 7, 8 must be present but are not used | every row has 9 columns; if a header is present, columns 1/2/3/6/9 are named `chrom`, `begin` (or `start`), `end`, `cov`, `discretized_mod_score`; begin integer ≥ 0, end integer > begin; cov integer ≥ 0; methylation a number in 0–100, and not a 0–1 fraction (all values ≤ 1 with a fractional value → error); no empty or NA values; at least one data row; at least one CpG shared by both files with cov ≥ `--min_cov` in both. A chromosome with no CpG left after merging/filtering gives a warning only |
-| `-i` | methylation-difference table, tab-separated, header line required (a leading `#` on the header is allowed) | columns found by name: `chrom`; `start` or `startp`; `end` or `endp`; `meth` or `meth_diff` (hap1 − hap2, −1 to 1); optional `cov1` and `cov2` (both or neither) | header present (a first line whose 2nd and 3rd fields are integers is reported as a missing header); each required name found exactly once; start integer ≥ 0, end integer > start; difference in −1 to 1; cov1/cov2 integers ≥ 0; no empty or NA values; at least one row before and after the coverage filter. Without `cov1`/`cov2`, `--min_cov` greater than 1 (including the default 4) is an error |
-| `tools/modkit_to_hapbed.py` | bedMethyl | modkit pileup: 18 columns (10 Nvalid_cov, 11 percent_modified, 12 Nmod); ONT modbam2bed: 14 columns (10 coverage, 11 freq, 12 Ncanonical, 13 Nmod) | layout fixed by the first data line (18 → modkit, 14 → modbam2bed, anything else → error); every line has the same number of columns; start/end integers with end > start; strand `+`, `-` or `.`; counts integers ≥ 0; percent/freq in 0–100 (modbam2bed `nan` allowed); Nmod ≤ Nvalid_cov (modkit), Ncanonical + Nmod ≤ coverage (modbam2bed); at least one line with the requested mod code (default `m`). No output file is written when a check fails |
-
-Limit: a hap file whose methylation column contains only 0 and 1 cannot be told apart from a 0–1 fraction file and is read as 0–100.
+| Input | Expected format | Main checks |
+|---|---|---|
+| `--hap1` / `--hap2` | pb-CpG-tools haplotype BED (9 columns; header optional) | 9 columns in every row; coverage in column 6; methylation in column 9 as a percentage (0–100) |
+| `-i` | Tab-separated table with a header line: `chrom`, `start`, `end`, `meth_diff` (hap1 − hap2, −1 to 1); optional `cov1` and `cov2` | Required columns present; values in range. Without `cov1`/`cov2`, `--min_cov` greater than 1 (including the default 4) is an error |
+| `tools/modkit_to_hapbed.py` | bedMethyl from modkit pileup (18 columns) or modbam2bed (14 columns) | Column count; counts and percentages in range |
 
 ---
 
@@ -91,20 +89,20 @@ Limit: a hap file whose methylation column contains only 0 and 1 cannot be told 
 
 | Option | Default | Description |
 |---|---|---|
-| `-i, --input` | — | Pre-calculated methylation difference file (tab-separated, header line required). Columns found by name: chrom; start or startp; end or endp; meth or meth_diff (hap1 − hap2, −1..1); optional cov1 and cov2 (both or neither), required when `--min_cov` > 1 |
-| `--hap1` | — | Haplotype 1 CpG methylation BED file (pb-CpG-tools 9-column format; column 6 cov, column 9 0–100) |
-| `--hap2` | — | Haplotype 2 CpG methylation BED file (pb-CpG-tools 9-column format; column 6 cov, column 9 0–100) |
-| `-s, --sample` | inferred from the input file name | Sample name (used in the output file name and header) |
-| `--min_cov` | `4` | Minimum coverage per haplotype: CpGs with coverage < min_cov in either haplotype are removed |
-| `-c, --cutoff` | `0.9` | Per-CpG methylation difference cutoff: a CpG with \|meth_diff\| ≥ cutoff is observed as hap1-higher or hap2-higher |
+| `--hap1` | — | Haplotype 1 CpG methylation BED file (pb-CpG-tools format) |
+| `--hap2` | — | Haplotype 2 CpG methylation BED file (pb-CpG-tools format) |
+| `-i, --input` | — | Precomputed methylation difference file (columns: chrom, start, end, meth_diff, cov1, cov2) |
+| `-c, --cutoff` | `0.9` | Per-CpG methylation-difference cutoff |
 | `-l, --length` | `10` | Minimum number of CpGs in a detected DMR |
-| `--pe` | `0.6` | HMM emission probability that an observed CpG state reflects the hidden state. Higher values make decoding follow single-CpG observations more closely; in our parameter grid, higher values generally increased the number of calls |
-| `--max-gap` | `5000` | Split a DMR where two consecutive input CpGs are more than this many bp apart; pieces with fewer than `--length` CpGs are dropped. `0` = no split (v1.0.x behavior) |
-| `--pt` | `0.95` | HMM transition probability for staying in the same state. Higher → longer, more contiguous DMRs |
-| `-o, --output` | auto-generated | Output BED file path (default: `<sample>.himprint.c<cutoff>_l<length>_pe<pe>_pt<pt>.bed`) |
-| `-t, --threads` | `16` | Number of parallel worker processes (Dask) for chromosome-level HMM |
+| `--pe` | `0.6` | Probability that a CpG in a given state shows the matching observation |
+| `--pt` | `0.95` | Probability that the next CpG remains in the same state |
+| `--min_cov` | `4` | Minimum number of reads per haplotype at a CpG |
+| `--max-gap` | `5000` | Split calls at inter-CpG gaps larger than this distance (bp) |
+| `-t, --threads` | `16` | Number of parallel processes (Dask workers) |
+| `-s, --sample` | inferred | Sample name (used in output filename and header) |
+| `-o, --output` | auto | Output BED file path |
 
-Either `-i` or both `--hap1` and `--hap2` must be given. `himprint --help` prints the same descriptions.
+Either `-i` or both `--hap1` and `--hap2` must be given. Run `himprint --help` for the full descriptions.
 
 ---
 
@@ -139,11 +137,11 @@ chr7	130490345	130493610	hap1_methylated	208	3265
 
 ## Notes on interpretation
 
-- **Parental origin.** HImprint does not assign parental origin. Haplotype 1 and haplotype 2 are the labels of the phasing input; assigning them to the maternal or paternal chromosome needs other information (for example, parental genotypes).
+- **Parental origin.** HImprint does not assign parental origin. Haplotype 1 and haplotype 2 are the labels of the phasing input.
 - **chrX.** In female samples, calls on chromosome X can reflect X-chromosome inactivation.
-- **Processes and memory (`-t`).** `-t` is the number of worker processes, and peak memory increases with it. For one CEPH 1463 sample (NA12877, PacBio HiFi, full depth; HImprint v1.1.0 with `-c 0.9 -l 10 --pe 0.6 --pt 0.95 --max-gap 5000`, which gives the same calls as v1.1.3 defaults for this input; median of 3 runs), wall time was 2,814 / 785 / 506 / 416 / 386 s and peak memory 8.5 / 21.7 / 37.5 / 66.5 / 91.5 GiB with 1 / 4 / 8 / 16 / 30 processes.
-- **Depth.** HImprint was evaluated on PacBio HiFi data of 11 individuals from the CEPH 1463 pedigree with reported mean depth of 31–109×.
-- **Coverage (`--min_cov`).** pb-CpG-tools 3.0.0 haplotype BED files contain only CpGs with coverage ≥ 4 (`##min-coverage=4` header), so for these inputs `--min_cov` 1 and 4 give the same calls. Use `--min_cov 1` to reproduce the default of v1.1.1 and earlier. When sequencing depth permits, `--min_cov` can be set higher than the default.
+- **Processes and memory (`-t`).** `-t` is the number of worker processes; peak memory increases with it.
+- **Depth.** HImprint was evaluated on PacBio HiFi data with mean depth of 31–109×.
+- **Coverage (`--min_cov`).** When sequencing depth permits, `--min_cov` can be set higher than the default.
 
 ---
 
